@@ -1,5 +1,3 @@
-title: ServiceDocGen Maven Plugin
-
 # ServiceDocGen Maven Plugin
 
 ServiceDocGen Maven Plugin automatically generates detailed documentation of your services from the source code.
