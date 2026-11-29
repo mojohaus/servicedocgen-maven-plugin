@@ -1,5 +1,3 @@
-title: Usage
-
 # Usage
 
 Simply add the plugin to the build section of your POM for the module containing services as following. The plugin

@@ -1,6 +1,4 @@
-title: Generating Service Documentation for JAX-RS REST-Services
-
-# Activating the plugin
+# Generating Service Documentation for JAX-RS REST-Services
 
 Many projects or applications provide REST-Services using JAX-RS. Often they are nicely documentated using JavaDoc.
 However, the JavaDoc is not the perfect documentation to quickly see how to use the REST-API.
