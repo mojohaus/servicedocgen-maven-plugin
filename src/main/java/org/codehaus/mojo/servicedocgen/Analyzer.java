@@ -782,7 +782,7 @@ public class Analyzer {
         PojoDescriptorBuilderFactory pojoDescriptorBuilderFactory = PojoDescriptorBuilderFactoryImpl.getInstance();
         PojoDescriptorBuilder pojoDescriptorBuilder =
                 pojoDescriptorBuilderFactory.createPrivateFieldDescriptorBuilder();
-        StringBuffer buffer = new StringBuffer();
+        StringBuilder buffer = new StringBuilder();
         List<String> schemasCreated = new ArrayList<>();
 
         Iterator<Entry<String, JElement>> it = this.schemas.entrySet().iterator();
@@ -840,7 +840,7 @@ public class Analyzer {
     private void createSchemaAsJsonForType(
             PojoDescriptorBuilder pojoDescriptorBuilder,
             GenericType<?> byteType,
-            StringBuffer buffer,
+            StringBuilder buffer,
             String indentation,
             List<String> schemasCreated) {
         if (!schemasCreated.contains(byteType.getAssignmentClass().getSimpleName())) {
@@ -929,7 +929,7 @@ public class Analyzer {
     private void createSchemaAsYamlForType(
             PojoDescriptorBuilder pojoDescriptorBuilder,
             GenericType<?> byteType,
-            StringBuffer buffer,
+            StringBuilder buffer,
             String indentation,
             List<String> schemasCreated) {
         if (!schemasCreated.contains(byteType.getAssignmentClass().getSimpleName())) {
