@@ -75,6 +75,7 @@ import net.sf.mmm.util.reflect.base.AnnotationUtilImpl;
 import net.sf.mmm.util.reflect.base.ReflectionUtilImpl;
 import net.sf.mmm.util.validation.base.Mandatory;
 import org.apache.maven.model.Developer;
+import org.apache.maven.model.License;
 import org.apache.maven.model.Organization;
 import org.apache.maven.plugin.logging.Log;
 import org.apache.maven.project.MavenProject;
@@ -322,10 +323,10 @@ public class Analyzer {
         }
         LicenseDescriptor serviceLicense = info.getLicense();
         if (serviceLicense == null) {
-            List<org.apache.maven.model.License> licenses = this.project.getLicenses();
+            List<License> licenses = this.project.getLicenses();
             if ((licenses != null) && (!licenses.isEmpty())) {
                 serviceLicense = new LicenseDescriptor();
-                org.apache.maven.model.License projectLicense = licenses.get(0);
+                License projectLicense = licenses.get(0);
                 serviceLicense.setName(projectLicense.getName());
                 serviceLicense.setUrl(projectLicense.getUrl());
                 info.setLicense(serviceLicense);
