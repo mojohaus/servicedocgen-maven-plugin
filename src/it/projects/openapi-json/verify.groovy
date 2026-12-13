@@ -39,8 +39,8 @@ assert 'integer' == api.paths['/demo/v1/string/{id}'].get.parameters[0].schema.t
 assert ['204', '500'] == api.paths['/demo/v1/error'].get.responses.keySet() as List
 assert '#/components/schemas/DemoTo' == api.paths['/demo/v1/longs'].post.requestBody.content['application/json'].schema.items['$ref']
 assert ['void', 'DemoTo'] == api.components.schemas.keySet() as List
-assert '#/components/schemas/DemoTo' == api.components.schemas.DemoTo.properties.parent['$ref']
-assert 'integer' == api.components.schemas.DemoTo.properties.id.schema?.type ?: api.components.schemas.DemoTo.properties.id.type
+assert '#/components/schemas/DemoTo' == api.components.schemas.DemoTo.get('properties').parent['$ref']
+assert 'integer' == api.components.schemas.DemoTo.get('properties').id.schema?.type ?: api.components.schemas.DemoTo.get('properties').id.type
 
 // the YAML template shares the info section
 String yaml = new File(basedir, 'target/site/servicedoc/OpenApi.yaml').getText('UTF-8').replace('\r\n', '\n')
