@@ -22,6 +22,9 @@ updates:
     # Report plugin: maven-site-plugin 3.22 and older load maven-reporting-api 4.0.0
     - dependency-name: "org.apache.maven.reporting:maven-reporting-api"
       versions: [">= 4.1.0"]
+    # Doxia 2.0.0 is what maven-reporting-api 4.0.0 is built on; 2.2.0 belongs to reporting-api 4.1.0
+    - dependency-name: "org.apache.maven.doxia:doxia-sink-api"
+      versions: [">= 2.1.0"]
     # The plugin runs on Java 8, and jakarta.ws.rs-api 3.1 needs Java 11
     - dependency-name: "jakarta.ws.rs:jakarta.ws.rs-api"
       versions: [">= 3.1.0"]
