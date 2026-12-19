@@ -23,6 +23,9 @@ updates:
     # mrm-maven-plugin 2.x needs Java 17 to run, and the build still runs on JDK 8
     - dependency-name: "org.codehaus.mojo:mrm-maven-plugin"
       versions: [">= 2.0.0"]
+    # Report plugin: maven-site-plugin 3.22 and older load maven-reporting-api 4.0.0
+    - dependency-name: "org.apache.maven.reporting:maven-reporting-api"
+      versions: [">= 4.1.0"]
 - package-ecosystem: github-actions
   directory: "/"
   schedule:
