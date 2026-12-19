@@ -18,25 +18,6 @@
  */
 package org.codehaus.mojo.servicedocgen;
 
-import javax.validation.constraints.NotNull;
-import javax.ws.rs.Consumes;
-import javax.ws.rs.CookieParam;
-import javax.ws.rs.DELETE;
-import javax.ws.rs.DefaultValue;
-import javax.ws.rs.FormParam;
-import javax.ws.rs.GET;
-import javax.ws.rs.HEAD;
-import javax.ws.rs.HeaderParam;
-import javax.ws.rs.OPTIONS;
-import javax.ws.rs.POST;
-import javax.ws.rs.PUT;
-import javax.ws.rs.Path;
-import javax.ws.rs.PathParam;
-import javax.ws.rs.Produces;
-import javax.ws.rs.QueryParam;
-import javax.ws.rs.core.Context;
-import javax.ws.rs.core.UriInfo;
-
 import java.lang.annotation.Annotation;
 import java.lang.reflect.Method;
 import java.lang.reflect.Type;
@@ -252,18 +233,16 @@ public class Analyzer {
                             + " - did you forget to invoke compile (e.g. mvn verify site)?",
                     e);
         }
-        Path serviceBasePath = byteClass.getAnnotation(Path.class);
+        Annotation serviceBasePath = JaxRs.get(byteClass, JaxRs.PATH);
         if (serviceBasePath != null) {
-            serviceDescriptor.setBasePath(serviceBasePath.value());
+            serviceDescriptor.setBasePath(JaxRs.value(serviceBasePath));
         }
         GenericType<?> byteType = this.reflectionUtil.createGenericType(byteClass);
         serviceDescriptor.setJavaType(new JType(byteType, sourceType, this.reflectionUtil, this.javaDocHelper));
         serviceDescriptor.setDescription(
                 this.javaDocHelper.parseJavaDoc(sourceType, byteType, sourceType.getComment()));
-        Consumes consumes = this.annotationUtil.getTypeAnnotation(byteClass, Consumes.class);
-        addConsumes(serviceDescriptor.getConsumes(), consumes);
-        Produces produces = this.annotationUtil.getTypeAnnotation(byteClass, Produces.class);
-        addProduces(serviceDescriptor.getProduces(), produces);
+        addMimeTypes(serviceDescriptor.getConsumes(), getTypeAnnotation(byteClass, JaxRs.CONSUMES));
+        addMimeTypes(serviceDescriptor.getProduces(), getTypeAnnotation(byteClass, JaxRs.PRODUCES));
         for (Method byteMethod : byteClass.getMethods()) {
             getLog().debug("Analyzing method " + byteMethod.toString());
             OperationDescriptor operationDescriptor = createOperationDescriptor(serviceDescriptor, byteMethod);
@@ -335,32 +314,32 @@ public class Analyzer {
         return info;
     }
 
-    private void addConsumes(Set<String> set, Consumes consumes) {
-
-        if (consumes == null) {
-            return;
+    private Annotation getTypeAnnotation(Class<?> type, List<Class<? extends Annotation>> annotationTypes) {
+        for (Class<? extends Annotation> annotationType : annotationTypes) {
+            Annotation annotation = this.annotationUtil.getTypeAnnotation(type, annotationType);
+            if (annotation != null) {
+                return annotation;
+            }
         }
-        for (String mimeType : consumes.value()) {
-            set.add(mimeType);
-        }
+        return null;
     }
 
-    private void addProduces(Set<String> set, Produces produces) {
+    private void addMimeTypes(Set<String> set, Annotation consumesOrProduces) {
 
-        if (produces == null) {
+        if (consumesOrProduces == null) {
             return;
         }
-        for (String mimeType : produces.value()) {
+        for (String mimeType : JaxRs.values(consumesOrProduces)) {
             set.add(mimeType);
         }
     }
 
     protected OperationDescriptor createOperationDescriptor(ServiceDescriptor serviceDescriptor, Method byteMethod) {
         Method annotatedParentMethod = byteMethod;
-        Path methodPath = null;
+        Annotation methodPath = null;
         boolean exit = false;
         do {
-            methodPath = annotatedParentMethod.getAnnotation(Path.class);
+            methodPath = JaxRs.get(annotatedParentMethod, JaxRs.PATH);
             if (methodPath == null) {
                 annotatedParentMethod = this.reflectionUtil.getParentMethod(annotatedParentMethod);
                 if (annotatedParentMethod == null) {
@@ -371,17 +350,18 @@ public class Analyzer {
 
         OperationDescriptor operationDescriptor = new OperationDescriptor();
         if (methodPath == null) {
-            methodPath = byteMethod.getDeclaringClass().getAnnotation(Path.class);
+            methodPath = JaxRs.get(byteMethod.getDeclaringClass(), JaxRs.PATH);
             if (methodPath == null) {
                 return null;
             }
             annotatedParentMethod = byteMethod;
             operationDescriptor.setPath("/");
         } else {
-            if (!methodPath.value().startsWith("/")) {
-                operationDescriptor.setPath("/" + methodPath.value());
+            String path = JaxRs.value(methodPath);
+            if (!path.startsWith("/")) {
+                operationDescriptor.setPath("/" + path);
             } else {
-                operationDescriptor.setPath(methodPath.value());
+                operationDescriptor.setPath(path);
             }
         }
 
@@ -393,12 +373,12 @@ public class Analyzer {
         operationDescriptor.setDescription(method.getComment());
 
         Set<String> consumes = operationDescriptor.getConsumes();
-        addConsumes(consumes, annotatedParentMethod.getAnnotation(Consumes.class));
+        addMimeTypes(consumes, JaxRs.get(annotatedParentMethod, JaxRs.CONSUMES));
         if (consumes.isEmpty()) {
             consumes.addAll(serviceDescriptor.getConsumes());
         }
         Set<String> produces = operationDescriptor.getProduces();
-        addProduces(produces, annotatedParentMethod.getAnnotation(Produces.class));
+        addMimeTypes(produces, JaxRs.get(annotatedParentMethod, JaxRs.PRODUCES));
         if (produces.isEmpty()) {
             produces.addAll(serviceDescriptor.getProduces());
         }
@@ -452,36 +432,30 @@ public class Analyzer {
         String location = Descriptor.LOCATION_BODY;
         boolean required = false;
         for (Annotation annotation : parameter.getByteAnnotations()) {
-            if (annotation instanceof QueryParam) {
-                QueryParam queryParam = (QueryParam) annotation;
+            if (JaxRs.is(annotation, JaxRs.QUERY_PARAM)) {
                 location = Descriptor.LOCATION_QUERY;
-                parameterDescriptor.setName(queryParam.value());
-            } else if (annotation instanceof HeaderParam) {
-                HeaderParam headerParam = (HeaderParam) annotation;
+                parameterDescriptor.setName(JaxRs.value(annotation));
+            } else if (JaxRs.is(annotation, JaxRs.HEADER_PARAM)) {
                 location = Descriptor.LOCATION_HEADER;
-                parameterDescriptor.setName(headerParam.value());
-            } else if (annotation instanceof PathParam) {
-                PathParam pathParam = (PathParam) annotation;
+                parameterDescriptor.setName(JaxRs.value(annotation));
+            } else if (JaxRs.is(annotation, JaxRs.PATH_PARAM)) {
                 location = Descriptor.LOCATION_PATH;
-                parameterDescriptor.setName(pathParam.value());
-            } else if (annotation instanceof FormParam) {
-                FormParam formParam = (FormParam) annotation;
+                parameterDescriptor.setName(JaxRs.value(annotation));
+            } else if (JaxRs.is(annotation, JaxRs.FORM_PARAM)) {
                 location = Descriptor.LOCATION_FORM_DATA;
-                parameterDescriptor.setName(formParam.value());
-            } else if (annotation instanceof CookieParam) {
-                CookieParam cookieParam = (CookieParam) annotation;
+                parameterDescriptor.setName(JaxRs.value(annotation));
+            } else if (JaxRs.is(annotation, JaxRs.COOKIE_PARAM)) {
                 location = Descriptor.LOCATION_COOKIE;
-                parameterDescriptor.setName(cookieParam.value());
-            } else if (annotation instanceof Context) {
-                if (UriInfo.class.isAssignableFrom(parameter.getByteType().getAssignmentClass())) {
+                parameterDescriptor.setName(JaxRs.value(annotation));
+            } else if (JaxRs.is(annotation, JaxRs.CONTEXT)) {
+                if (JaxRs.isUriInfo(parameter.getByteType().getAssignmentClass())) {
                     location = "query/path";
                 } else {
                     return null;
                 }
-            } else if (annotation instanceof DefaultValue) {
-                DefaultValue defaultValue = (DefaultValue) annotation;
-                parameterDescriptor.setDefaultValue(defaultValue.value());
-            } else if (annotation instanceof NotNull) {
+            } else if (JaxRs.is(annotation, JaxRs.DEFAULT_VALUE)) {
+                parameterDescriptor.setDefaultValue(JaxRs.value(annotation));
+            } else if (JaxRs.is(annotation, JaxRs.NOT_NULL)) {
                 required = true;
             } else if (annotation instanceof Mandatory) {
                 required = true;
@@ -569,17 +543,17 @@ public class Analyzer {
 
     private String createHttpMethodDescriptor(JMethod method) {
         Method byteMethod = method.getByteMethod();
-        if (byteMethod.isAnnotationPresent(GET.class)) {
+        if (JaxRs.isPresent(byteMethod, JaxRs.GET)) {
             return Descriptor.HTTP_METHOD_GET;
-        } else if (byteMethod.isAnnotationPresent(PUT.class)) {
+        } else if (JaxRs.isPresent(byteMethod, JaxRs.PUT)) {
             return Descriptor.HTTP_METHOD_PUT;
-        } else if (byteMethod.isAnnotationPresent(POST.class)) {
+        } else if (JaxRs.isPresent(byteMethod, JaxRs.POST)) {
             return Descriptor.HTTP_METHOD_POST;
-        } else if (byteMethod.isAnnotationPresent(DELETE.class)) {
+        } else if (JaxRs.isPresent(byteMethod, JaxRs.DELETE)) {
             return Descriptor.HTTP_METHOD_DELETE;
-        } else if (byteMethod.isAnnotationPresent(OPTIONS.class)) {
+        } else if (JaxRs.isPresent(byteMethod, JaxRs.OPTIONS)) {
             return Descriptor.HTTP_METHOD_OPTIONS;
-        } else if (byteMethod.isAnnotationPresent(HEAD.class)) {
+        } else if (JaxRs.isPresent(byteMethod, JaxRs.HEAD)) {
             return Descriptor.HTTP_METHOD_HEAD;
         } else {
             getLog().warn("Service method " + method + " is missing JAX-RS annotation for HTTP method!");

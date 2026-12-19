@@ -36,6 +36,7 @@ import org.codehaus.mojo.servicedocgen.descriptor.ResponseDescriptor;
 import org.codehaus.mojo.servicedocgen.descriptor.ServiceDescriptor;
 import org.codehaus.mojo.servicedocgen.descriptor.ServicesDescriptor;
 import org.codehaus.mojo.servicedocgen.example.DemoRestService;
+import org.codehaus.mojo.servicedocgen.example.JakartaDemoRestService;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -74,8 +75,21 @@ public class AnalyzerTest extends Assertions {
      */
     @Test
     public void testAnalyzer() throws Exception {
-        // given
-        String className = DemoRestService.class.getName();
+        assertDemoService(DemoRestService.class.getName());
+    }
+
+    /**
+     * Test of {@link Analyzer#createServicesDescriptor(List)} using {@link JakartaDemoRestService}, the same service
+     * with the {@code jakarta.ws.rs} annotations.
+     *
+     * @throws Exception if something goes wrong.
+     */
+    @Test
+    public void testAnalyzerJakarta() throws Exception {
+        assertDemoService(JakartaDemoRestService.class.getName());
+    }
+
+    private void assertDemoService(String className) throws Exception {
         // when
         ServicesDescriptor descriptor = analyze(className);
         // then

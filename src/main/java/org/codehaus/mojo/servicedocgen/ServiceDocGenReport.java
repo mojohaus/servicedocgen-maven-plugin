@@ -18,8 +18,6 @@
  */
 package org.codehaus.mojo.servicedocgen;
 
-import javax.ws.rs.Path;
-
 import java.io.File;
 import java.io.IOException;
 import java.net.MalformedURLException;
@@ -366,7 +364,9 @@ public class ServiceDocGenReport extends AbstractMojo implements MavenReport {
         if (getClassnamePattern().matcher(type.getName()).matches()) {
             getLog().debug("Class matches: " + type.getName());
             for (JavaAnnotation annotation : type.getAnnotations()) {
-                if (Path.class.getName().equals(annotation.getType().getFullyQualifiedName())) {
+                if (JaxRs.PATH.stream()
+                        .anyMatch(path ->
+                                path.getName().equals(annotation.getType().getFullyQualifiedName()))) {
                     getLog().info("Found service: " + type.getName());
                     return true;
                 }
