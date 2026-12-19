@@ -3,7 +3,7 @@
 ServiceDocGen Maven Plugin automatically generates detailed documentation of your services from the source code.
 It offers the following features:
 
-- Scan the project source code for JAX-RS annotated services
+- Scan the project source code for JAX-RS annotated services, in the `javax.ws.rs` or the `jakarta.ws.rs` namespace
 - Analysis on byte-code using [mmm-util-core](https://github.com/m-m-m/util/) for reliable results.
 - Analysis on source-code using [qdox](https://github.com/paul-hammant/qdox#qdox) for automatic documentation from JavaDoc.
 - Generate static HTML documentation that looks nice like [swagger](https://swagger.io/) documentation.
