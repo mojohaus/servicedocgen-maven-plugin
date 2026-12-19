@@ -66,6 +66,7 @@
     </site>
   </distributionManagement>
   <properties>
+    <mmmVersion>8.7.0</mmmVersion>
     <mavenVersion>3.9.16</mavenVersion>
     <minimalMavenBuildVersion>3.9.0</minimalMavenBuildVersion>
   </properties>
@@ -73,18 +74,6 @@
     <dependency>
       <groupId>org.apache.maven</groupId>
       <artifactId>maven-model</artifactId>
-      <version>${mavenVersion}</version>
-      <scope>provided</scope>
-    </dependency>
-    <dependency>
-      <groupId>org.apache.maven</groupId>
-      <artifactId>maven-model-builder</artifactId>
-      <version>${mavenVersion}</version>
-      <scope>provided</scope>
-    </dependency>
-    <dependency>
-      <groupId>org.apache.maven</groupId>
-      <artifactId>maven-artifact</artifactId>
       <version>${mavenVersion}</version>
       <scope>provided</scope>
     </dependency>
@@ -116,20 +105,50 @@
     </dependency>
     <dependency>
       <groupId>net.sf.m-m-m</groupId>
-      <artifactId>mmm-util-core</artifactId>
-      <version>8.7.0</version>
+      <artifactId>mmm-util-exception</artifactId>
+      <version>${mmmVersion}</version>
+    </dependency>
+    <dependency>
+      <groupId>net.sf.m-m-m</groupId>
+      <artifactId>mmm-util-lang</artifactId>
+      <version>${mmmVersion}</version>
+    </dependency>
+    <dependency>
+      <groupId>net.sf.m-m-m</groupId>
+      <artifactId>mmm-util-math</artifactId>
+      <version>${mmmVersion}</version>
+    </dependency>
+    <dependency>
+      <groupId>net.sf.m-m-m</groupId>
+      <artifactId>mmm-util-pattern</artifactId>
+      <version>${mmmVersion}</version>
+    </dependency>
+    <dependency>
+      <groupId>net.sf.m-m-m</groupId>
+      <artifactId>mmm-util-pojo</artifactId>
+      <version>${mmmVersion}</version>
+    </dependency>
+    <dependency>
+      <groupId>net.sf.m-m-m</groupId>
+      <artifactId>mmm-util-reflect</artifactId>
+      <version>${mmmVersion}</version>
+    </dependency>
+    <dependency>
+      <groupId>net.sf.m-m-m</groupId>
+      <artifactId>mmm-util-scanner</artifactId>
+      <version>${mmmVersion}</version>
     </dependency>
     <dependency>
       <!-- 8.x moved the @Mandatory annotation the analyzer reads into its own artifact -->
       <groupId>net.sf.m-m-m</groupId>
       <artifactId>mmm-util-validation</artifactId>
-      <version>8.7.0</version>
+      <version>${mmmVersion}</version>
     </dependency>
     <dependency>
       <!-- the example transfer objects in the tests extend EntityTo, which 8.x moved here -->
       <groupId>net.sf.m-m-m</groupId>
       <artifactId>mmm-util-entity</artifactId>
-      <version>8.7.0</version>
+      <version>${mmmVersion}</version>
       <scope>test</scope>
     </dependency>
     <dependency>
@@ -146,6 +165,11 @@
       <groupId>org.apache.maven.reporting</groupId>
       <artifactId>maven-reporting-api</artifactId>
       <version>4.0.0</version>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.maven.doxia</groupId>
+      <artifactId>doxia-sink-api</artifactId>
+      <version>2.0.0</version>
     </dependency>
     <dependency>
       <groupId>org.apache.maven.plugin-tools</groupId>
