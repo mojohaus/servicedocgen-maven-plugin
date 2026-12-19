@@ -38,3 +38,38 @@ for (name in ['index.html', 'OpenApi.yaml', 'SwaggerUI.html']) {
     def text = new File(basedir, 'target/site/servicedoc/' + name).text
     assert !(text =~ /\$(esc|display)\./) : "unrendered Velocity tool reference in ${name}"
 }
+
+// one entry per JAX-RS method, with its HTTP method, path, parameters and responses
+def operations = html.'**'.findAll { it.name() == 'li' && it.@class.text().endsWith(' operation') }
+assert ['post /hello-world/v1/echo', 'delete /hello-world/v1/world', 'get /hello-world/v1/world'] ==
+        operations.collect { it.div[0].h3.span[0].text().trim() + ' ' + it.div[0].h3.span[1].text().trim() }
+def rows = { String id, int table ->
+    def content = html.'**'.find { it.name() == 'div' && it.@id.text() == id }
+    assert content : "no operation ${id}"
+    content.table[table].tbody.tr.collect { tr -> tr.td.collect { it.text().trim() } }
+}
+assert [['message', 'body', 'String', 'string', '"text"', '', 'the message to echo.']] == rows('post__echo', 0)
+assert ['200', '400'] == rows('post__echo', 1).collect { it[0] }
+assert ['400', 'Error', 'IllegalArgumentException'] == rows('post__echo', 1)[1][0..2]
+assert ['200', 'Success', 'String'] == rows('get__world', -1)[0][0..2]
+assert ['204'] == rows('delete__world', -1).collect { it[0] }
+
+// the OpenAPI YAML lists the same operations
+String yaml = new File(basedir, 'target/site/servicedoc/OpenApi.yaml').getText('UTF-8').replace('\r\n', '\n')
+assert ['/hello-world/v1/echo', '/hello-world/v1/world'] == (yaml =~ /(?m)^  (\/\S+):$/).collect { it[1] }
+assert yaml.contains('''\
+  /hello-world/v1/echo:
+    post:
+      description: Echos the given message.
+      operationId: post__echo
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: string
+      responses:
+        '200':
+''')
+assert yaml.contains("        '400':\n          description: if the given message is invalid (e.g. <code>null</code>).\n")
+assert yaml =~ /(?s)  \/hello-world\/v1\/world:\n    delete:\n.*?operationId: delete__world\n      responses:\n        '204':\n/
+assert yaml =~ /(?s)\n    get:\n      description: Says hello to the world\.\n      operationId: get__world\n      responses:\n        '200':\n/
