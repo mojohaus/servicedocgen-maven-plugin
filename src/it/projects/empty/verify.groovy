@@ -20,3 +20,8 @@ File doc = new File(basedir, 'target/site/servicedoc/index.html')
 assert !doc.exists()
 
 
+
+// the report is configured, but canGenerateReport() is false without services, so the site leaves it out
+def log = new File(basedir, 'build.log').text
+assert log.contains('[INFO] Detected 1 report for servicedocgen-maven-plugin:') : 'servicedocgen report not configured'
+assert !new File(basedir, 'target/site/project-reports.html').exists() : 'servicedocgen report listed in the site'
