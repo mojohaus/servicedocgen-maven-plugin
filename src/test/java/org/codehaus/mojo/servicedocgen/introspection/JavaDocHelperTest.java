@@ -91,6 +91,17 @@ public class JavaDocHelperTest extends Assertions {
     }
 
     /**
+     * Test of {@link jakarta.ws.rs.core.UriInfo link tag to Jakarta EE class}.
+     */
+    @Test
+    public void testLinkJakartaClass() {
+        String parsedJavaDoc = parseMethodJavaDoc("testLinkJakartaClass");
+        String expected = "Test of <code><a href='https://jakarta.ee/specifications/platform/9/apidocs/"
+                + "jakarta/ws/rs/core/UriInfo.html'>" + "link tag to Jakarta EE class</a></code>.";
+        assertThat(parsedJavaDoc).isEqualTo(expected);
+    }
+
+    /**
      * Test of {@link JavaDocHelperTest#testLinkNonArg() link tag to non-arg method}.
      */
     @Test

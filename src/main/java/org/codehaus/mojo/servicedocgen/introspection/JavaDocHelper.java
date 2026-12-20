@@ -170,6 +170,9 @@ public class JavaDocHelper {
     /** JavaDoc URL for Java Enterprise Edition. */
     public static final String JAVADOC_JAVAEE_URL = "https://docs.oracle.com/javaee/7/api/";
 
+    /** JavaDoc URL for Jakarta EE, whose APIs use the {@code jakarta} namespace. */
+    private static final String JAVADOC_JAKARTAEE_URL = "https://jakarta.ee/specifications/platform/9/apidocs/";
+
     private static final List<JavaDocDescriptor> JAVADOCS = Arrays.asList(
             new JavaDocDescriptor("java", JAVADOC_JAVASE_URL),
             new JavaDocDescriptor("javax.accessibility", JAVADOC_JAVASE_URL),
@@ -210,6 +213,7 @@ public class JavaDocHelper {
             new JavaDocDescriptor("javax.xml.ws", JAVADOC_JAVASE_URL),
             new JavaDocDescriptor("javax.xml.xpath", JAVADOC_JAVASE_URL),
             new JavaDocDescriptor("javax", JAVADOC_JAVAEE_URL),
+            new JavaDocDescriptor("jakarta", JAVADOC_JAKARTAEE_URL),
             new JavaDocDescriptor("javafx", "https://docs.oracle.com/javafx/2/api/"),
             new JavaDocDescriptor("org.w3c.dom", JAVADOC_JAVASE_URL),
             new JavaDocDescriptor("org.xml.sax", JAVADOC_JAVASE_URL),
