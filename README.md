@@ -46,6 +46,8 @@ See the [usage page](https://www.mojohaus.org/servicedocgen-maven-plugin/usage.h
 [goal reference](https://www.mojohaus.org/servicedocgen-maven-plugin/generate-mojo.html) for every parameter, and the
 [FAQ](https://www.mojohaus.org/servicedocgen-maven-plugin/faq.html).
 
+See [AGENTS.md](AGENTS.md) for the integration test projects and their mock repository.
+
 ## Releasing
 
 * Make sure `gpg-agent` is running.
