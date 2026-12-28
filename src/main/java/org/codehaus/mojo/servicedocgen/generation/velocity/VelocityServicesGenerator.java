@@ -19,11 +19,10 @@
 package org.codehaus.mojo.servicedocgen.generation.velocity;
 
 import java.io.File;
-import java.io.FileOutputStream;
 import java.io.IOException;
-import java.io.OutputStream;
-import java.io.OutputStreamWriter;
 import java.io.Writer;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 
 import org.apache.velocity.Template;
 import org.apache.velocity.app.VelocityEngine;
@@ -85,13 +84,8 @@ public class VelocityServicesGenerator implements ServicesGenerator {
         this.context.put("EscapeHelper", EscapeHelper.class);
         this.context.put("openApiUrl", openApiUrl);
         File outputFile = new File(outputDirectory, filename);
-        OutputStream out = new FileOutputStream(outputFile);
-        try {
-            Writer writer = new OutputStreamWriter(out, ENCODING);
+        try (Writer writer = Files.newBufferedWriter(outputFile.toPath(), StandardCharsets.UTF_8)) {
             this.template.merge(this.context, writer);
-            writer.close();
-        } finally {
-            out.close();
         }
     }
 }
